@@ -1,0 +1,28 @@
+services:
+  datadog-agent:
+    image: datadog/agent:latest
+    container_name: datadog-agent
+    environment:
+      DD_API_KEY:
+      DD_SITE: datadoghq.com
+      DD_HOSTNAME: local-dd-agent
+      DD_APM_ENABLED: "true"
+      DD_APM_NON_LOCAL_TRAFFIC: "true"
+      DD_PROCESS_AGENT_ENABLED: "false"
+      DD_RUNTIME_SECURITY_CONFIG_ENABLED: "false"
+      DD_SYSTEM_PROBE_ENABLED: "false"
+      DD_LOGS_ENABLED: "false"
+    ports:
+      - "8126:8126"
+
+  app:
+    build: .
+    depends_on:
+      - datadog-agent
+    environment:
+      DD_SERVICE: dd-profiling-test
+      DD_ENV: dev
+      DD_VERSION: "0.1.0"
+      DD_PROFILING_ENABLED: "true"
+      DD_AGENT_HOST: datadog-agent
+      DD_TRACE_AGENT_PORT: "8126"
